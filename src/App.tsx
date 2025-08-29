@@ -1,18 +1,26 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { DashboardLayout } from './layout/DashboardLayout'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { DashboardLayout } from './layout/DashboardLayout';
 import Register from './pages/Register';
 import Login from './pages/Login';
-import AdminUser from './pages/AdminUser';
+import { authService } from './services/authService';
+
+const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  return authService.isAuthenticated() ? <>{children}</> : <Navigate to="/login" />;
+};
 
 const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <DashboardLayout />
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/admin-user" element={<AdminUser />} />
+        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/dashboard" element={
+          <ProtectedRoute>
+            <DashboardLayout />
+          </ProtectedRoute>
+        } />
       </Routes>
     </BrowserRouter>
   );

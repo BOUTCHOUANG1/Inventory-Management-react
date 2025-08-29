@@ -1,32 +1,34 @@
-import { BaseApiService } from "./api/BaseApiService";
+import { apiClient } from './api/config';
+import { MvtStkRequestDto, MvtStkResponseDto } from '../types/api';
 
-export class MvtStkService extends BaseApiService {
-  constructor() {
-    super('/gestiondestock/api/v1/mvtstk');
+export interface MvtStk extends MvtStkResponseDto {}
+export interface CreateMvtStkRequest extends MvtStkRequestDto {}
+
+class MvtStkService {
+  async getAllMvtStk(): Promise<MvtStk[]> {
+    const response = await apiClient.get('/mvtstk/showAll');
+    return response.data;
   }
 
-  // PUT /gestiondestock/api/v1/mvtstk/update/{idMvtStk}
-  async updateMouvement(idMvtStk, mouvementData) {
-    return await this.put(`/update/${idMvtStk}`, mouvementData);
+  async getMvtStkById(id: number): Promise<MvtStk> {
+    const response = await apiClient.get(`/mvtstk/${id}`);
+    return response.data;
   }
 
-  // POST /gestiondestock/api/v1/mvtstk/create
-  async createMouvement(mouvementData) {
-    return await this.post('/create', mouvementData);
+  async createMvtStk(mvtStk: CreateMvtStkRequest): Promise<MvtStk> {
+    const response = await apiClient.post('/mvtstk/create', mvtStk);
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/mvtstk/{idMvtStk}
-  async getMouvementById(idMvtStk) {
-    return await this.get(`/${idMvtStk}`);
+  async updateMvtStk(id: number, mvtStk: CreateMvtStkRequest): Promise<MvtStk> {
+    const response = await apiClient.put(`/mvtstk/update/${id}`, mvtStk);
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/mvtstk/showAll
-  async getAllMouvements() {
-    return await this.get('/showAll');
-  }
-
-  // DELETE /gestiondestock/api/v1/mvtstk/delete/{idMvtStk}
-  async deleteMouvement(idMvtStk) {
-    return await this.delete(`/delete/${idMvtStk}`);
+  async deleteMvtStk(id: number): Promise<void> {
+    await apiClient.delete(`/mvtstk/delete/${id}`);
   }
 }
+
+export const mvtStkService = new MvtStkService();
+export default mvtStkService;

@@ -1,37 +1,39 @@
-import { BaseApiService } from "./api/BaseApiService";
+import { apiClient } from './api/config';
+import { CommandeClientRequestDto, CommandeClientResponseDto } from '../types/api';
 
-export class CommandeClientService extends BaseApiService {
-  constructor() {
-    super('/gestiondestock/api/v1/commandesclients');
+export interface CommandeClient extends CommandeClientResponseDto {}
+export interface CreateCommandeClientRequest extends CommandeClientRequestDto {}
+
+class CommandeClientService {
+  async getAllCommandeClients(): Promise<CommandeClient[]> {
+    const response = await apiClient.get('/commandesclients/showAll');
+    return response.data;
   }
 
-  // PUT /gestiondestock/api/v1/commandesclients/update/{idCommandeClient}
-  async updateCommandeClient(idCommandeClient, commandeData) {
-    return await this.put(`/update/${idCommandeClient}`, commandeData);
+  async getCommandeClientById(id: number): Promise<CommandeClient> {
+    const response = await apiClient.get(`/commandesclients/${id}`);
+    return response.data;
   }
 
-  // POST /gestiondestock/api/v1/commandesclients/create
-  async createCommandeClient(commandeData) {
-    return await this.post('/create', commandeData);
+  async getCommandeClientByCode(code: string): Promise<CommandeClient> {
+    const response = await apiClient.get(`/commandesclients/code/${code}`);
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/commandesclients/{idCommandeClient}
-  async getCommandeClientById(idCommandeClient) {
-    return await this.get(`/${idCommandeClient}`);
+  async createCommandeClient(commande: CreateCommandeClientRequest): Promise<CommandeClient> {
+    const response = await apiClient.post('/commandesclients/create', commande);
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/commandesclients/showAll
-  async getAllCommandesClients() {
-    return await this.get('/showAll');
+  async updateCommandeClient(id: number, commande: CreateCommandeClientRequest): Promise<CommandeClient> {
+    const response = await apiClient.put(`/commandesclients/update/${id}`, commande);
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/commandesclients/code/{codeCommandeClient}
-  async getCommandeClientByCode(codeCommandeClient) {
-    return await this.get(`/code/${codeCommandeClient}`);
-  }
-
-  // DELETE /gestiondestock/api/v1/commandesclients/delete/{idCommandeClient}
-  async deleteCommandeClient(idCommandeClient) {
-    return await this.delete(`/delete/${idCommandeClient}`);
+  async deleteCommandeClient(id: number): Promise<void> {
+    await apiClient.delete(`/commandesclients/delete/${id}`);
   }
 }
+
+export const commandeClientService = new CommandeClientService();
+export default commandeClientService;

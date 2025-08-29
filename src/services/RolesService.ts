@@ -1,32 +1,34 @@
-import { BaseApiService } from "./api/BaseApiService";
+import { apiClient } from './api/config';
+import { RolesRequestDto, RolesResponseDto } from '../types/api';
 
-export class RolesService extends BaseApiService {
-  constructor() {
-    super('/gestiondestock/api/v1/roles');
+export interface Roles extends RolesResponseDto {}
+export interface CreateRolesRequest extends RolesRequestDto {}
+
+class RolesService {
+  async getAllRoles(): Promise<Roles[]> {
+    const response = await apiClient.get('/roles/showAll');
+    return response.data;
   }
 
-  // PUT /gestiondestock/api/v1/roles/update/{idRole}
-  async updateRole(idRole, roleData) {
-    return await this.put(`/update/${idRole}`, roleData);
+  async getRolesById(id: number): Promise<Roles> {
+    const response = await apiClient.get(`/roles/${id}`);
+    return response.data;
   }
 
-  // POST /gestiondestock/api/v1/roles/create
-  async createRole(roleData) {
-    return await this.post('/create', roleData);
+  async createRoles(roles: CreateRolesRequest): Promise<Roles> {
+    const response = await apiClient.post('/roles/create', roles);
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/roles/{idRole}
-  async getRoleById(idRole) {
-    return await this.get(`/${idRole}`);
+  async updateRoles(id: number, roles: Partial<CreateRolesRequest>): Promise<Roles> {
+    const response = await apiClient.put(`/roles/update/${id}`, roles);
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/roles/showAll
-  async getAllRoles() {
-    return await this.get('/showAll');
-  }
-
-  // DELETE /gestiondestock/api/v1/roles/delete/{idRole}
-  async deleteRole(idRole) {
-    return await this.delete(`/delete/${idRole}`);
+  async deleteRoles(id: number): Promise<void> {
+    await apiClient.delete(`/roles/delete/${id}`);
   }
 }
+
+export const rolesService = new RolesService();
+export default rolesService;

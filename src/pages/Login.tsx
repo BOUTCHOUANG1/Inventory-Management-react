@@ -1,29 +1,20 @@
 import React, { useState } from 'react';
 import { Form, Input, Button, Card, message } from 'antd';
-
-const API_URL = 'https://inventory-service-nilo.onrender.com';
+import { useNavigate } from 'react-router-dom';
+import { authService } from '../services/authService';
 
 const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const onFinish = async (values: { email: string; password: string }) => {
     setLoading(true);
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-      const data = await response.json();
-      if (response.ok && data.token) {
-        localStorage.setItem('token', data.token);
-        message.success('Connexion réussie !');
-        window.location.href = '/';
-      } else {
-        message.error(data.message || 'Erreur de connexion');
-      }
-    } catch (error) {
-      message.error('Erreur réseau');
+      await authService.login(values);
+      message.success('Connexion réussie !');
+      navigate('/dashboard');
+    } catch (error: any) {
+      message.error(error.message || 'Erreur de connexion');
     }
     setLoading(false);
   };

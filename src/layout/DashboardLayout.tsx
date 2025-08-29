@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useState } from 'react';
+import { authService } from '../services/authService';
 import {
   DashboardOutlined,
   ShoppingOutlined,
@@ -11,11 +12,15 @@ import {
   TruckOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
+  SwapOutlined,
+  TagsOutlined,
+  UsergroupAddOutlined,
 } from '@ant-design/icons';
 import { Layout, Menu, Button, theme } from 'antd';
 import type { MenuProps } from 'antd';
 import Dashboard from '../components/modals/pages/Dashboard';
 import Articles from '../components/modals/pages/Articles';
+import StockMovements from '../components/modals/pages/StockMovements';
 import Clients from '../components/modals/pages/Clients';
 import ClientOrders from '../components/modals/pages/ClientOrder';
 import Suppliers from '../components/modals/pages/Supplier';
@@ -39,11 +44,23 @@ const items: MenuItem[] = [
     key: 'articles',
     icon: <ShoppingOutlined />,
     label: 'Articles',
+    children: [
+      {
+        key: 'articles-list',
+        icon: <ShoppingOutlined />,
+        label: 'Articles',
+      },
+      {
+        key: 'stock-movements',
+        icon: <SwapOutlined />,
+        label: 'Mouvements du stock',
+      },
+    ],
   },
   {
     key: 'clients',
     icon: <UserOutlined />,
-    label: 'Client',
+    label: 'Clients',
     children: [
       {
         key: 'clients-list',
@@ -76,8 +93,13 @@ const items: MenuItem[] = [
   },
   {
     key: 'categories',
-    icon: <AppstoreOutlined />,
+    icon: <TagsOutlined />,
     label: 'Catégories',
+  },
+  {
+    key: 'users',
+    icon: <UsergroupAddOutlined />,
+    label: 'Utilisateurs',
   },
   {
     key: 'settings',
@@ -125,7 +147,10 @@ export const DashboardLayout: React.FC = () => {
       case 'dashboard':
         return <Dashboard />;
       case 'articles':
+      case 'articles-list':
         return <Articles />;
+      case 'stock-movements':
+        return <StockMovements />;
       case 'clients-list':
         return <Clients />;
       case 'client-orders':
@@ -136,6 +161,8 @@ export const DashboardLayout: React.FC = () => {
         return <SupplierOrders />;
       case 'categories':
         return <Categories />;
+      case 'users':
+        return <div style={{ padding: '24px', textAlign: 'center', color: '#8c8c8c' }}>Page Utilisateurs - À implémenter</div>;
       case 'settings':
         return <Settings />;
       default:
@@ -151,10 +178,8 @@ export const DashboardLayout: React.FC = () => {
     if (key === 'profile') setEditProfileVisible(true);
     if (key === 'settings') setSelectedKey('settings');
     if (key === 'logout') {
-      // Ajoute ici la logique de déconnexion
-      // Exemple simple : redirection vers la page de connexion
+      authService.logout();
       window.location.href = '/login';
-      // Ou, si tu utilises un système d'authentification, tu peux aussi vider le token, etc.
     }
   };
 

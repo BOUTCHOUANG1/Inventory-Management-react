@@ -1,37 +1,34 @@
-import { BaseApiService } from "./api/BaseApiService";
+import { apiClient } from './api/config';
+import { CommandeFournisseurRequestDto, CommandeFournisseurResponseDto } from '../types/api';
 
-export class CommandeFournisseurService extends BaseApiService {
-  constructor() {
-    super('/gestiondestock/api/v1/commandesfournisseurs');
+export interface CommandeFournisseur extends CommandeFournisseurResponseDto {}
+export interface CreateCommandeFournisseurRequest extends CommandeFournisseurRequestDto {}
+
+class CommandeFournisseurService {
+  async getAllCommandeFournisseurs(): Promise<CommandeFournisseur[]> {
+    const response = await apiClient.get('/commandefournisseurs/showAll');
+    return response.data;
   }
 
-  // PUT /gestiondestock/api/v1/commandesfournisseurs/update/{idCommandeFournisseur}
-  async updateCommandeFournisseur(idCommandeFournisseur, commandeData) {
-    return await this.put(`/update/${idCommandeFournisseur}`, commandeData);
+  async getCommandeFournisseurById(id: number): Promise<CommandeFournisseur> {
+    const response = await apiClient.get(`/commandefournisseurs/${id}`);
+    return response.data;
   }
 
-  // POST /gestiondestock/api/v1/commandesfournisseurs/create
-  async createCommandeFournisseur(commandeData) {
-    return await this.post('/create', commandeData);
+  async createCommandeFournisseur(commande: CreateCommandeFournisseurRequest): Promise<CommandeFournisseur> {
+    const response = await apiClient.post('/commandefournisseurs/create', commande);
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/commandesfournisseurs/{idCommandeFournisseur}
-  async getCommandeFournisseurById(idCommandeFournisseur) {
-    return await this.get(`/${idCommandeFournisseur}`);
+  async updateCommandeFournisseur(id: number, commande: Partial<CreateCommandeFournisseurRequest>): Promise<CommandeFournisseur> {
+    const response = await apiClient.put(`/commandefournisseurs/update/${id}`, commande);
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/commandesfournisseurs/showAll
-  async getAllCommandesFournisseurs() {
-    return await this.get('/showAll');
-  }
-
-  // GET /gestiondestock/api/v1/commandesfournisseurs/code/{codeCommandeFournisseur}
-  async getCommandeFournisseurByCode(codeCommandeFournisseur) {
-    return await this.get(`/code/${codeCommandeFournisseur}`);
-  }
-
-  // DELETE /gestiondestock/api/v1/commandesfournisseurs/delete/{idCommandeFournisseur}
-  async deleteCommandeFournisseur(idCommandeFournisseur) {
-    return await this.delete(`/delete/${idCommandeFournisseur}`);
+  async deleteCommandeFournisseur(id: number): Promise<void> {
+    await apiClient.delete(`/commandefournisseurs/delete/${id}`);
   }
 }
+
+export const commandeFournisseurService = new CommandeFournisseurService();
+export default commandeFournisseurService;

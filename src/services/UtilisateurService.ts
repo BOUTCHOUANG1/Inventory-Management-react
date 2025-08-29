@@ -1,32 +1,79 @@
-import { BaseApiService } from "./api/BaseApiService";
+import { apiClient } from './api/config';
+import { UtilisateurResponseDto } from '../types/api';
 
-export class UtilisateurService extends BaseApiService {
-  constructor() {
-    super('/gestiondestock/api/v1/utilisateurs');
+export interface Utilisateur extends UtilisateurResponseDto {}
+
+export interface CreateUtilisateurRequest {
+  nom: string;
+  prenom: string;
+  email: string;
+  motDePasse: string;
+  dateDeNaissance: string;
+  adresse1: string;
+  adresse2?: string;
+  ville: string;
+  codePostal: string;
+  pays: string;
+  entrepriseId: number;
+}
+
+class UtilisateurService {
+  async getAllUtilisateurs(): Promise<Utilisateur[]> {
+    const response = await apiClient.get('/utilisateurs/showAll');
+    return response.data;
   }
 
-  // PUT /gestiondestock/api/v1/utilisateurs/update/{idUtilisateur}
-  async updateUtilisateur(idUtilisateur, userData) {
-    return await this.put(`/update/${idUtilisateur}`, userData);
+  async getUtilisateurById(id: number): Promise<Utilisateur> {
+    const response = await apiClient.get(`/utilisateurs/${id}`);
+    return response.data;
   }
 
-  // POST /gestiondestock/api/v1/utilisateurs/create
-  async createUtilisateur(userData) {
-    return await this.post('/create', userData);
+  async createUtilisateur(utilisateurData: CreateUtilisateurRequest, image?: File): Promise<Utilisateur> {
+    const formData = new FormData();
+    formData.append('nom', utilisateurData.nom);
+    formData.append('prenom', utilisateurData.prenom);
+    formData.append('email', utilisateurData.email);
+    formData.append('motDePasse', utilisateurData.motDePasse);
+    formData.append('dateDeNaissance', utilisateurData.dateDeNaissance);
+    formData.append('adresse1', utilisateurData.adresse1);
+    if (utilisateurData.adresse2) formData.append('adresse2', utilisateurData.adresse2);
+    formData.append('ville', utilisateurData.ville);
+    formData.append('codePostal', utilisateurData.codePostal);
+    formData.append('pays', utilisateurData.pays);
+    formData.append('entrepriseId', utilisateurData.entrepriseId.toString());
+    if (image) formData.append('image', image);
+
+    const response = await apiClient.post('/utilisateurs/create', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/utilisateurs/{idUtilisateur}
-  async getUtilisateurById(idUtilisateur) {
-    return await this.get(`/${idUtilisateur}`);
+  async updateUtilisateur(id: number, utilisateurData: CreateUtilisateurRequest, image?: File): Promise<Utilisateur> {
+    const formData = new FormData();
+    formData.append('nom', utilisateurData.nom);
+    formData.append('prenom', utilisateurData.prenom);
+    formData.append('email', utilisateurData.email);
+    formData.append('motDePasse', utilisateurData.motDePasse);
+    formData.append('dateDeNaissance', utilisateurData.dateDeNaissance);
+    formData.append('adresse1', utilisateurData.adresse1);
+    if (utilisateurData.adresse2) formData.append('adresse2', utilisateurData.adresse2);
+    formData.append('ville', utilisateurData.ville);
+    formData.append('codePostal', utilisateurData.codePostal);
+    formData.append('pays', utilisateurData.pays);
+    formData.append('entrepriseId', utilisateurData.entrepriseId.toString());
+    if (image) formData.append('image', image);
+
+    const response = await apiClient.put(`/utilisateurs/update/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data;
   }
 
-  // GET /gestiondestock/api/v1/utilisateurs/showAll
-  async getAllUtilisateurs() {
-    return await this.get('/showAll');
-  }
-
-  // DELETE /gestiondestock/api/v1/utilisateurs/delete/{idUtilisateur}
-  async deleteUtilisateur(idUtilisateur) {
-    return await this.delete(`/delete/${idUtilisateur}`);
+  async deleteUtilisateur(id: number): Promise<void> {
+    await apiClient.delete(`/utilisateurs/delete/${id}`);
   }
 }
+
+export const utilisateurService = new UtilisateurService();
+export default utilisateurService;

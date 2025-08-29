@@ -1,29 +1,20 @@
-import { ArticleService } from './ArticleService';
-import { AuthService } from './AuthService';
-import { CategorieService } from './CategorieService';
-import { ClientService } from './ClientService';
-import { CommandeClientService } from './CommandeClientService';
-import { CommandeFournisseurService } from './CommandeFournisseurService';
-import { EntrepriseService } from './EntrepriseService';
-import { FournisseurService } from './FournisseurService';
-import { MvtStkService } from './MvtStkService';
-import { RolesService } from './RolesService';
-import { UtilisateurService } from './UtilisateurService';
-import { VentesService } from './VentesServices';
+// Export all services
+export { authService } from './authService';
+export { articleService } from './articleService';
+export { categorieService } from './categorieService';
+export { clientService } from './ClientService';
+export { fournisseurService } from './FournisseurService';
+export { commandeClientService } from './CommandeClientService';
+export { commandeFournisseurService } from './CommandeFournisseurService';
+export { ventesService } from './VentesService';
+export { mvtStkService } from './MvtStkService';
+export { entrepriseService } from './EntrepriseService';
+export { utilisateurService } from './UtilisateurService';
+export { rolesService } from './RolesService';
 
-export { BaseApiService } from './api/BaseApiService';
-export { apiClient, API_CONFIG } from './api/config';
-
-// Service instances - Ready to use in your components
-export const authService = new AuthService();
-export const ventesService = new VentesService();
-export const utilisateurService = new UtilisateurService();
-export const rolesService = new RolesService();
-export const mvtStkService = new MvtStkService();
-export const fournisseurService = new FournisseurService();
-export const entrepriseService = new EntrepriseService();
-export const commandeFournisseurService = new CommandeFournisseurService();
-export const commandeClientService = new CommandeClientService();
-export const clientService = new ClientService();
-export const categorieService = new CategorieService();
-export const articleService = new ArticleService();
+// Export types
+export type { LoginRequest, RegisterRequest, User } from './authService';
+export type { Article, CreateArticleRequest } from './articleService';
+export type { Categorie, CreateCategorieRequest } from './categorieService';
+export type { Client, CreateClientRequest } from './ClientService';
+export type { Fournisseur, CreateFournisseurRequest } from './FournisseurService';
